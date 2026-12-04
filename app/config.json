@@ -1,0 +1,27 @@
+{
+  "title": "JHB attendance",
+  "channels": {
+    "youtube": "YouTube",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "x": "X (Twitter)",
+    "tiktok": "TikTok",
+    "telegram": "Telegram",
+    "boxcast": "BoxCast",
+    "zoom": "Zoom",
+    "emerge": "Emerge",
+    "inperson": "In person"
+  },
+  "groups": [
+    {"key": "jhb", "name": "JHB Sunday", "kind": "service", "when": "Sundays",
+     "channels": ["youtube", "facebook", "instagram", "x", "tiktok", "telegram", "boxcast", "emerge"]},
+    {"key": "charlotte", "name": "JHB Charlotte", "kind": "service", "when": "Sundays",
+     "channels": ["youtube", "facebook", "instagram"]},
+    {"key": "bible", "name": "Bible Study", "kind": "service", "when": "Tuesdays",
+     "channels": ["youtube", "facebook", "instagram", "x", "tiktok", "telegram", "boxcast", "zoom"]},
+    {"key": "40-days-2026", "name": "40 Days Prayer & Fasting", "kind": "program",
+     "start": "2026-10-30", "end": "2026-12-08", "channels": ["zoom"]},
+    {"key": "14-days-of-glory-2027", "name": "14 Days of Glory", "kind": "program",
+     "start": null, "end": null, "channels": ["zoom"]}
+  ]
+}

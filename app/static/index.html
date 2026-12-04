@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>JHB attendance</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>JHB attendance</h1>
+    <p class="sub">Online viewers by service, and special programs</p>
+    <span class="rule"></span>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="tab" data-tab="services">Services</button>
+      <button type="button" class="tab" data-tab="programs">Programs</button>
+      <button type="button" class="tab" data-tab="entry" id="tab-entry" hidden>Enter counts</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="notice" id="load-error" hidden>The numbers could not be loaded. Refresh the page; if it keeps happening, tell the administrator.</p>
+
+  <section id="view-services" hidden>
+    <div class="card controls">
+      <div class="row">
+        <button type="button" class="pill" data-preset="4w">Last 4 weeks</button>
+        <button type="button" class="pill" data-preset="3m">Last 3 months</button>
+        <button type="button" class="pill" data-preset="all">All dates</button>
+      </div>
+      <div class="row">
+        <label class="field">From <input type="date" id="range-start"></label>
+        <label class="field">To <input type="date" id="range-end"></label>
+      </div>
+    </div>
+
+    <h2>Average viewers per week, by service</h2>
+    <p class="note">For the chosen dates. Tap a service to see its detail below.</p>
+    <div class="svc-cards" id="svc-cards"></div>
+
+    <p class="lead" id="svc-lead"></p>
+    <div class="tiles" id="svc-tiles"></div>
+
+    <div class="card">
+      <h3 id="svc-chart-title"></h3>
+      <p class="note">All channels added together. The dashed line is the average for the chosen dates. Touch a point for its breakdown.</p>
+      <div class="chart" id="svc-chart"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="svc-plat-title"></h3>
+      <p class="note">Average viewers per week in the chosen dates, and each channel's share.</p>
+      <div class="bars" id="svc-plat"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="svc-month-title"></h3>
+      <p class="note">Newest first, for the chosen dates. Weeks recorded, average viewers per week and the highest week in each month.</p>
+      <div class="scroll"><table id="svc-months"></table></div>
+    </div>
+
+    <details class="card">
+      <summary id="svc-weeks-title"></summary>
+      <p class="note">Newest first. Columns with no counts are left out.</p>
+      <div class="scroll"><table id="svc-weeks"></table></div>
+    </details>
+  </section>
+
+  <section id="view-programs" hidden>
+    <h2>Special programs</h2>
+    <p class="note">Seasonal programs, counted every day they run. Averages are per day with a count recorded. Totals are not shown, because the same people attend night after night.</p>
+    <div id="prog-list"></div>
+  </section>
+
+  <section id="view-entry" hidden>
+    <div class="card">
+      <h2>Enter or correct counts</h2>
+      <p class="note">Pick the service or program and the date, type the count for each channel, then save. Leave a box empty if no count was taken. Type 0 only if the count was taken and nobody was there.</p>
+      <div class="row">
+        <label class="field">Service or program <select id="entry-group"></select></label>
+        <label class="field">Date <input type="date" id="entry-date"></label>
+      </div>
+      <div class="entry" id="entry-rows"></div>
+      <div class="row">
+        <button type="button" class="pill on" id="entry-save">Save counts</button>
+        <span class="note">Total of these boxes: <b id="entry-total">—</b></span>
+      </div>
+      <p class="msg ok" id="entry-ok" hidden>Saved. The dashboard now includes these counts.</p>
+      <p class="msg bad" id="entry-bad" hidden></p>
+    </div>
+  </section>
+
+  <details class="about">
+    <summary>About these numbers</summary>
+    <ul>
+      <li>Each online count is the number of unique viewers a channel reports at the end of the service.</li>
+      <li>A week or day with no count recorded is left out, so averages are per recorded week or day.</li>
+      <li>The change compares the chosen dates with the same number of days immediately before them.</li>
+      <li>Each week's figure is the sum of its channel counts. Emerge is counted inside JHB Sunday.</li>
+      <li>Services are not added together, because the same person may watch more than one.</li>
+    </ul>
+  </details>
+  <p class="foot" id="whoami"></p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.git
+.local
+__pycache__
+*.pyc
+.pytest_cache
+tests
+docs
+seed
+scripts
+*.md
