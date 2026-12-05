@@ -234,15 +234,16 @@
         plainLines.push(`${sg.name}: ${msg}`);
         continue;
       }
-      const sums = {}; let total = 0;
-      for (const r of s.rows) for (const [c, v] of Object.entries(r.ch)) { sums[c] = (sums[c] || 0) + v; total += v; }
-      const top = Object.entries(sums).sort((a, b) => b[1] - a[1])[0];
-      const topStr = top && total ? ` · top channel ${chName(top[0])} (${Math.round((top[1] / total) * 100)}%)` : '';
+      const first = s.rows[0];
+      const periodChg = s.rows.length >= 2 && first.total > 0 ? ((s.last.total - first.total) / first.total) * 100 : null;
       const chg = s.change != null ? ` (${pct(s.change)} vs prior)` : '';
-      const detail = `averaged ${fmt(s.avg)}/wk across ${s.weeks} ${s.weeks === 1 ? 'week' : 'weeks'}${chg} · latest ${fmt(s.last.total)} (${fD(s.last.date)}) · peak ${fmt(s.peak.total)} (${fD(s.peak.date)})${topStr}.`;
+      const spanChgText = periodChg != null ? ` · ${pct(periodChg)} (${fD(first.date)} → ${fD(s.last.date)})` : '';
+      const detail = `averaged ${fmt(s.avg)}/wk across ${s.weeks} ${s.weeks === 1 ? 'week' : 'weeks'}${chg} · latest ${fmt(s.last.total)} (${fD(s.last.date)}) · peak ${fmt(s.peak.total)} (${fD(s.peak.date)})${spanChgText}.`;
       const li = el('li', {}, el('strong', { text: `${sg.name}: ` }), `averaged ${fmt(s.avg)}/wk across ${s.weeks} ${s.weeks === 1 ? 'week' : 'weeks'}`);
       if (s.change != null) li.append(' (', el('span', { class: s.change > 0 ? 'up' : s.change < 0 ? 'down' : '', text: pct(s.change) }), ' vs prior)');
-      li.append(` · latest ${fmt(s.last.total)} (${fD(s.last.date)}) · peak ${fmt(s.peak.total)} (${fD(s.peak.date)})${topStr}.`);
+      li.append(` · latest ${fmt(s.last.total)} (${fD(s.last.date)}) · peak ${fmt(s.peak.total)} (${fD(s.peak.date)})`);
+      if (periodChg != null) li.append(' · ', el('span', { class: periodChg > 0 ? 'up' : periodChg < 0 ? 'down' : '', text: pct(periodChg) }), ` (${fD(first.date)} → ${fD(s.last.date)})`);
+      li.append('.');
       items.push(li);
       plainLines.push(`${sg.name}: ${detail}`);
     }
