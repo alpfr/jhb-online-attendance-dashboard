@@ -181,6 +181,7 @@
     }));
 
     const g = group(state.svc), all = byDate(g.key), st = stats(all), color = COLORS[g.key] || '#257de0';
+    renderBrief(services);
     $('#svc-chart-title').textContent = `${g.name}: viewers each week`;
     $('#svc-plat-title').textContent = `${g.name}: by channel`;
     $('#svc-month-title').textContent = `${g.name}: month by month`;
@@ -220,6 +221,56 @@
     table($('#svc-weeks'), ['Date', ...g.channels.map(chName), 'Total'],
       [...st.rows].reverse().map((r) => [fDY(r.date), ...g.channels.map((c) => fmt(r.ch[c] || 0)), fmt(r.total)]), hide);
   };
+  const renderBrief = (services) => {
+    const box = $('#svc-brief'), list = $('#brief-bullets');
+    const items = [];
+    const plainLines = [];
+
+    for (const sg of services) {
+      const s = stats(byDate(sg.key));
+      if (!s) {
+        const msg = 'no counts recorded in the chosen dates.';
+        items.push(el('li', {}, el('strong', { text: `${sg.name}: ` }), msg));
+        plainLines.push(`${sg.name}: ${msg}`);
+        continue;
+      }
+      const sums = {}; let total = 0;
+      for (const r of s.rows) for (const [c, v] of Object.entries(r.ch)) { sums[c] = (sums[c] || 0) + v; total += v; }
+      const top = Object.entries(sums).sort((a, b) => b[1] - a[1])[0];
+      const topStr = top && total ? ` · top channel ${chName(top[0])} (${Math.round((top[1] / total) * 100)}%)` : '';
+      const chg = s.change != null ? ` (${pct(s.change)} vs prior)` : '';
+      const detail = `averaged ${fmt(s.avg)}/wk across ${s.weeks} ${s.weeks === 1 ? 'week' : 'weeks'}${chg} · latest ${fmt(s.last.total)} (${fD(s.last.date)}) · peak ${fmt(s.peak.total)} (${fD(s.peak.date)})${topStr}.`;
+      const li = el('li', {}, el('strong', { text: `${sg.name}: ` }), `averaged ${fmt(s.avg)}/wk across ${s.weeks} ${s.weeks === 1 ? 'week' : 'weeks'}`);
+      if (s.change != null) li.append(' (', el('span', { class: s.change > 0 ? 'up' : s.change < 0 ? 'down' : '', text: pct(s.change) }), ' vs prior)');
+      li.append(` · latest ${fmt(s.last.total)} (${fD(s.last.date)}) · peak ${fmt(s.peak.total)} (${fD(s.peak.date)})${topStr}.`);
+      items.push(li);
+      plainLines.push(`${sg.name}: ${detail}`);
+    }
+
+    const progRuns = groups('program').map((pg) => ({ pg, days: byDate(pg.key) })).filter((x) => x.days.length)
+      .sort((a, b) => ((a.pg.start || a.days[0].date) < (b.pg.start || b.days[0].date) ? 1 : -1));
+    if (progRuns.length) {
+      const { pg, days } = progRuns[0];
+      const avg = mean(days.map((d) => d.total));
+      const peak = days.reduce((a, b) => (b.total > a.total ? b : a));
+      const len = pg.start && pg.end ? ` of ${dayCount(pg.start, pg.end) + 1}` : '';
+      const detail = `averaging ${avg.toFixed(1)}/day across ${days.length}${len} days · peak ${fmt(peak.total)} (${weekday(peak.date).slice(0, 3)}, ${fD(peak.date)}).`;
+      items.push(el('li', { class: 'prog-item' }, el('strong', { text: `${pg.name}: ` }), detail));
+      plainLines.push(`${pg.name}: ${detail}`);
+    }
+
+    if (!items.length) { box.hidden = true; return; }
+    $('#brief-title').textContent = state.start || state.end ? 'Selected dates: all 3 services at a glance' : 'All 3 services at a glance';
+    list.replaceChildren(...items);
+    box.hidden = false;
+    $('#brief-copy').onclick = async () => {
+      const txt = `${$('#brief-title').textContent}\n` + plainLines.map((l) => `• ${l}`).join('\n');
+      try { await navigator.clipboard.writeText(txt); } catch (e) {}
+      const btn = $('#brief-copy'); btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy summary'; }, 1500);
+    };
+  };
+
   const preset = (k) => {
     const b = bounds();
     if (!b) return null;

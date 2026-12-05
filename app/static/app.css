@@ -65,6 +65,13 @@ details.card[open] summary { margin-bottom: 8px; }
 .erow { display: grid; grid-template-columns: 100px 110px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 15px; }
 .erow input { width: 100%; }
 .erow .hint { color: var(--muted); font-size: 12px; }
+.brief { border-left: 4px solid var(--gold); background: #fffdf8; }
+.brief-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); background: #f3ead0; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px; }
+.brief-copy { font-size: 13px; padding: 6px 12px; white-space: nowrap; }
+.brief-list { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--ink); }
+.brief-list li + li { margin-top: 6px; }
+.brief-list .prog-item { color: var(--muted); }
 .msg { margin: 10px 0 0; font-size: 15px; } .msg.ok { color: var(--up); } .msg.bad { color: var(--down); }
 .notice { background: #fff; border: 1px solid var(--down); color: var(--down); border-radius: 10px; padding: 12px 16px; }
 .about { color: var(--muted); font-size: 13px; } .about summary { cursor: pointer; } .about li { margin: 4px 0; }
