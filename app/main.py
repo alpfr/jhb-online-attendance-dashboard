@@ -115,9 +115,16 @@ def save_counts(entry: Entry, user: dict = Depends(current_user)):
     return {"saved": len(to_set), "cleared": len(to_delete)}
 
 
+class NoCacheStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 @app.get("/")
 def index():
     return FileResponse(BASE / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+app.mount("/static", NoCacheStaticFiles(directory=BASE / "static"), name="static")
