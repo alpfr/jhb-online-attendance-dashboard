@@ -95,12 +95,18 @@
       const t = svg('text', { x: ml - 8, y: y(g) + 4, 'text-anchor': 'end' }); t.textContent = fmt(g); s.append(t);
     }
     const every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor((W - ml - mr) / 56))));
-    points.forEach((p, i) => {
-      if (i % every !== 0) return;
-      const px = x(p.date);
+    const labelIdxs = [];
+    points.forEach((_, i) => { if (i % every === 0) labelIdxs.push(i); });
+    const lastIdx = points.length - 1;
+    if (lastIdx > 0 && labelIdxs[labelIdxs.length - 1] !== lastIdx) {
+      if (x(points[lastIdx].date) - x(points[labelIdxs[labelIdxs.length - 1]].date) < 42) labelIdxs.pop();
+      labelIdxs.push(lastIdx);
+    }
+    for (const i of labelIdxs) {
+      const px = x(points[i].date);
       const t = svg('text', { x: px, y: H - 8, 'text-anchor': px < ml + 18 ? 'start' : px > W - mr - 18 ? 'end' : 'middle' });
-      t.textContent = fD(p.date); s.append(t);
-    });
+      t.textContent = fD(points[i].date); s.append(t);
+    }
     if (avg != null) s.append(svg('line', { x1: ml, x2: W - mr, y1: y(avg), y2: y(avg), stroke: '#8a8f9b', 'stroke-dasharray': '4 4' }));
     s.append(svg('path', { d: points.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.v).toFixed(1)}`).join(''), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
     for (const p of points) s.append(svg('circle', { cx: x(p.date), cy: y(p.v), r: points.length > 30 ? 2.5 : 4, fill: color, stroke: '#fff', 'stroke-width': 1.5 }));
@@ -254,8 +260,9 @@
       const { pg, days } = progRuns[0];
       const avg = mean(days.map((d) => d.total));
       const peak = days.reduce((a, b) => (b.total > a.total ? b : a));
+      const last = days[days.length - 1];
       const len = pg.start && pg.end ? ` of ${dayCount(pg.start, pg.end) + 1}` : '';
-      const detail = `averaging ${avg.toFixed(1)}/day across ${days.length}${len} days · peak ${fmt(peak.total)} (${weekday(peak.date).slice(0, 3)}, ${fD(peak.date)}).`;
+      const detail = `averaging ${avg.toFixed(1)}/day across ${days.length}${len} days · latest ${fmt(last.total)} (${fD(last.date)}) · peak ${fmt(peak.total)} (${weekday(peak.date).slice(0, 3)}, ${fD(peak.date)}).`;
       items.push(el('li', { class: 'prog-item' }, el('strong', { text: `${pg.name}: ` }), detail));
       plainLines.push(`${pg.name}: ${detail}`);
     }
